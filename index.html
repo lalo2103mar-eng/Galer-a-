@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Galaxia Interactiva</title>
+<style>
+body{
+    margin:1000;
+    overflow:hidden;
+    background:black;
+    touch-action:none;
+    font-family:'Arial';
+}
+canvas{
+    display:block;
+}
+/* Pantalla de inicio */
+#inicio{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    z-index:10;
+}
+#inicio h1{
+    font-size:3em;
+    font-family:'Comic Sans MS', cursive;
+    margin-bottom:20px;
+}
+#startBtn{
+    padding:12px 30px;
+    font-size:18px;
+    cursor:pointer;
+    border:none;
+    background:white;
+    color:black;
+    border-radius:10px;
+}
+/* Modal de imagen */
+#modalImagen{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.9);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:20;
+    color:white;
+}
+#modalImagen img{
+    max-width:80%;
+    max-height:60%;
+    margin-bottom:15px;
+    border-radius:10px;
+}
+#modalImagen textarea{
+    width:80%;
+    height:100px;
+    resize:none;
+    margin-bottom:15px;
+    font-size:16px;
+    padding:5px;
+}
+#modalImagen button{
+    padding:8px 20px;
+    font-size:16px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+    background:white;
+    color:black;
+}
+</style>
+</head>
+<body>
+
+<div id="inicio">
+    <h1>nuestro universo ❣️</h1>
+    <button id="startBtn">Start</button>
+</div>
+
+<canvas id="galaxia"></canvas>
+<audio id="musica" src="musica.m4a" loop></audio>
+
+<!-- Modal de imagen -->
+<div id="modalImagen">
+    <img id="imagenGrande">
+    <div id="notaTexto"></div>
+    <button onclick="cerrarModal()">Cerrar</button>
+</div>
+
+<script>
+const canvas = document.getElementById("galaxia");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// UNIVERSO
+const universo = 1000;
+let estrellas = [10];
+let cantidad = 1000;
+
+// Estrellas normales
+for(let i=0;i<cantidad;i++){
+    estrellas.push({
+        x: Math.random()*universo*2 - universo,
+        y: Math.random()*universo*2 - universo,
+        size: Math.random()*2,
+        color:"white"
+    });
+}
+//estrellasFugaces
+let estrellasFugaces = [];
+
+function crearFugaz(){
+    // Aparece en cualquier parte del universo
+    let x = Math.random()*universo*10- universo;
+    let y = Math.random()*universo*10 - universo;
+
+    // Dirección aleatoria
+    let angulo = Math.random() * Math.PI * 20;
+
+    estrellasFugaces.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angulo) * (20 + Math.random()*15),
+        vy: Math.sin(angulo) * (20 + Math.random()*15),
+        vida: 0,
+        maxVida: 600,
+        largoEstela: 1200 + Math.random()*80
+    });
+}
+
+// Más frecuencia
+setInterval(()=>{
+    if(estrellasFugaces.length < 6){
+        crearFugaz();
+    }
+}, 600);
+
+
+// Estrellas especiales (imágenes reales)
+let estrellasEspeciales = [];
+
+const datosGaleria = [
+    { src: "f1.jpg", nota: "la primera foto q nos tomamos jaja q puedo decir ese dia estaba muy nervioso no se si se noto a parte no sabia si podias ser un señor gordo jaja " },
+    { src: "f2.jpg", nota: "fue un dia muy especial y lleno de dudas pero fue muy hermoso y pense que eras muuy bonita ✨" },
+    { src: "f3.jpg", nota: "la verdad me gusta tomarme fotos contigo siento q tenemos muy poquitas necesitamos maaas jsjsjs" },
+    { src: "f4.jpg", nota: "nuestros pollos jajajaj" },
+    { src: "f5.jpg", nota: "Gracias.. por darme tu tiempi aun q estes cansada y estresada y aun q a veces yo te estrese ❣️" },
+    { src: "f6.jpg", nota: "me gusto conocer a tu hemanita fue chistoso jajaj aun q al principio no le cai bien 💕" },
+    { src: "f7.jpg", nota: "siempre te tomo fotos cuando estas distraida pero esta sin duda es mi favorita 🌌" },
+    { src: "f8.jpg", nota: "cuando estabas de grosera y no me dejabas bajar" },
+    { src: "f9.jpg", nota: "esta es mi foto favorita de las q me has mandado siempre q la veo pienso¿como puedo tener una novia tan bonita?" },
+    { src: "f10.jpg", nota: "eres mala tomando fotos solo puedo decir eso " },
+    { src: "f11.jpg", nota: "yo tengo mi cuadro junto a mi cama lo aprecio mucho aun q sea de gays" },
+    { src: "f12.jpg", nota: "de nosotros esta es la foto q mas me gusta jjsjsjs tu sonrisa me hace tan feliz" },
+    { src: "f13.jpg", nota: "como dije eres mala tomando fotos 💫" },
+    { src: "f14.jpg", nota: "️jajaja " },
+    { src: "f15.jpg", nota: "la razon por la q nos conocimos 💕" },
+    { src: "f16.jpg", nota: "dwspues del regalo q me diste la verdad pienso q cualquier cosa q te pueda dar yo se queda corto" },
+    { src: "f17.jpg", nota: "no me arrepiento ni un poco de haber contestado ese comentario" }
+];
+
+datosGaleria.forEach(dato => {
+    let img = new Image();
+    img.src = dato.src;
+
+    estrellasEspeciales.push({
+        x: Math.random()*universo*2 - universo,
+        y: Math.random()*universo*2 - universo,
+        size: 12,
+        color: `hsl(${Math.random()*360},80%,70%)`,
+        img: img,
+        nota: dato.nota
+    });
+});
+// ⭐ Estrella especial solo texto
+estrellasEspeciales.push({
+    x: 0,
+    y: 0,
+    size: 20,
+    color: "#FFD700", // dorada
+    img: null,
+    nota: "todo lo nuestro significa mucho para mi todoo se q a veces es dificil y probablemente lo seguira siendo pero como dije te amo y eres todo lo q quiero me importas demasiado y quiero q cumplas todas tus metas si es a mi lado mejor jsjsjs eres una mujer maravillosa mucho mas de lo q merezco y no puedo describir en palabras todo lo q siento por ti pero espero q este detalle ta haga entender un poco lo q tu significas para mi att. eduardo💖✨"
+});
+
+// OFFSET Y ESCALA
+let offsetX=0, offsetY=0, scale=1;
+let startX=0, startY=0, moviendo=false, distanciaInicial=null, escalaInicial=1;
+
+/* ================= WARP ================= */
+let warpActivo=false, warpTiempo=0, warpDuracion=90, warpEstrellas=[];
+function crearWarp(){
+    warpEstrellas=[];
+    for(let i=0;i<12000;i++){
+        warpEstrellas.push({
+            x: canvas.width/2,
+            y: canvas.height/2,
+            angulo: Math.random()*Math.PI*2,
+            velocidad: Math.random()*25+10
+        });
+    }
+}
+function dibujarWarp(){
+    ctx.fillStyle="black";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    warpEstrellas.forEach(e=>{
+        e.x += Math.cos(e.angulo)*e.velocidad;
+        e.y += Math.sin(e.angulo)*e.velocidad;
+        ctx.strokeStyle="white";
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.moveTo(e.x,e.y);
+        ctx.lineTo(e.x-Math.cos(e.angulo)*25, e.y-Math.sin(e.angulo)*25);
+        ctx.stroke();
+    });
+    warpTiempo++;
+    if(warpTiempo>warpDuracion){
+        warpActivo=false;
+    }
+}
+
+/* ================= FUGAZ ================= */
+function crearFugaz(){
+    let x=-universo;
+    let y=Math.random()*universo*2 - universo;
+    estrellasFugaces.push({
+        x:x, y:y,
+        vx:25+Math.random()*10,
+        vy:25+Math.random()*10,
+        vida:0, maxVida:50
+    });
+}
+setInterval(()=>crearFugaz(), 800);
+
+/* ================= CONTROLES ================= */
+function distancia(t1,t2){
+    let dx=t1.clientX-t2.clientX;
+    let dy=t1.clientY-t2.clientY;
+    return Math.sqrt(dx*dx+dy*dy);
+}
+
+canvas.addEventListener("touchstart",e=>{
+    if(warpActivo) return;
+    if(e.touches.length==1){
+        moviendo=true;
+        startX=e.touches[0].clientX;
+        startY=e.touches[0].clientY;
+    }
+    if(e.touches.length==2){
+        distanciaInicial=distancia(e.touches[0],e.touches[1]);
+        escalaInicial=scale;
+    }
+});
+
+canvas.addEventListener("touchmove",e=>{
+    if(warpActivo) return;
+    e.preventDefault();
+    if(e.touches.length==1 && moviendo){
+        let dx=e.touches[0].clientX-startX;
+        let dy=e.touches[0].clientY-startY;
+        offsetX+=dx; offsetY+=dy;
+        let limite=universo*scale;
+        offsetX=Math.max(-limite,Math.min(limite,offsetX));
+        offsetY=Math.max(-limite,Math.min(limite,offsetY));
+        startX=e.touches[0].clientX;
+        startY=e.touches[0].clientY;
+    }
+    if(e.touches.length==2){
+        let nuevaDist=distancia(e.touches[0],e.touches[1]);
+        let factor=nuevaDist/distanciaInicial;
+        scale=escalaInicial*factor;
+        scale=Math.max(0.4,Math.min(scale,3));
+    }
+});
+
+canvas.addEventListener("mousedown", e=>{
+    if(warpActivo) return;
+    moviendo=true;
+    startX=e.clientX;
+    startY=e.clientY;
+});
+
+canvas.addEventListener("mousemove", e=>{
+    if(!moviendo || warpActivo) return;
+    let dx=e.clientX-startX;
+    let dy=e.clientY-startY;
+    offsetX+=dx; offsetY+=dy;
+let limiteX = universo * scale - canvas.width /1;
+let limiteY = universo * scale - canvas.height /1;
+
+offsetX = Math.max(-limiteX, Math.min(limiteX, offsetX));
+offsetY = Math.max(-limiteY, Math.min(limiteY, offsetY));
+    startX=e.clientX; startY=e.clientY;
+});
+
+canvas.addEventListener("mouseup",()=>{moviendo=false;});
+canvas.addEventListener("wheel", e=>{
+    if(warpActivo) return;
+    e.preventDefault();
+
+    const zoomIntensity = 0.0005; // más pequeño = más suave
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
+
+    const worldX = (mouseX - canvas.width/2 - offsetX) / scale;
+    const worldY = (mouseY - canvas.height/2 - offsetY) / scale;
+
+    let zoom = 1 - e.deltaY * zoomIntensity;
+    scale *= zoom;
+
+    scale = Math.max(0.4, Math.min(scale, 3));
+
+    offsetX = mouseX - canvas.width/2 - worldX * scale;
+    offsetY = mouseY - canvas.height/2 - worldY * scale;
+});
+
+/* ================= DIBUJAR ================= */
+function dibujar(){
+    if(warpActivo){dibujarWarp(); requestAnimationFrame(dibujar); return;}
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width/2+offsetX, canvas.height/2+offsetY);
+    ctx.scale(scale,scale);
+
+    // Estrellas normales
+    ctx.fillStyle="white";
+estrellas.forEach(e=>{
+
+    let x = e.x;
+    let y = e.y;
+
+    // Repetir patrón infinito
+    while(x < -universo) x += universo*2;
+    while(x > universo) x -= universo*2;
+    while(y < -universo) y += universo*2;
+    while(y > universo) y -= universo*2;
+
+    ctx.beginPath();
+    ctx.arc(x,y,e.size,0,Math.PI*2);
+    ctx.fill();
+});
+
+    // Estrellas fugaces
+    estrellasFugaces.forEach((f,index)=>{
+        let grad=ctx.createLinearGradient(f.x,f.y,f.x-60,f.y-60);
+        grad.addColorStop(0,"white");
+        grad.addColorStop(1,"rgba(0,150,255,0)");
+        ctx.strokeStyle=grad;
+        ctx.lineWidth=3;
+        ctx.beginPath();
+        ctx.moveTo(f.x,f.y);
+        ctx.lineTo(f.x-60,f.y-60);
+        ctx.stroke();
+        f.x+=f.vx;
+        f.y+=f.vy;
+        f.vida++;
+        if(f.vida>f.maxVida) estrellasFugaces.splice(index,1);
+    });
+
+    // Estrellas especiales (imágenes) con corazón
+    estrellasEspeciales.forEach((e,i)=>{
+        ctx.fillStyle=e.color;
+        ctx.beginPath();
+        ctx.arc(e.x,e.y,e.size,0,Math.PI*2);
+        ctx.fill();
+        ctx.font="14px Arial";
+        ctx.fillStyle="white";
+        ctx.textAlign="center";
+        ctx.fillText("❣️",e.x,e.y+e.size+15);
+    });
+
+    ctx.restore();
+    requestAnimationFrame(dibujar);
+}
+dibujar();
+
+/* ================= MODAL ================= */
+const modal=document.getElementById("modalImagen");
+const imagenGrande=document.getElementById("imagenGrande");
+const notaTexto = document.getElementById("notaTexto");
+
+function abrirModal(imagenSrc, textoNota){
+
+    if(imagenSrc){
+        imagenGrande.style.display = "block";
+        imagenGrande.src = imagenSrc;
+    } else {
+        imagenGrande.style.display = "none";
+    }
+
+    notaTexto.innerText = textoNota;
+    modal.style.display = "flex";
+}
+function cerrarModal(){
+    modal.style.display="none";
+}
+
+/* ================= START ================= */
+document.getElementById("startBtn").addEventListener("click",()=>{
+    document.getElementById("inicio").style.display="none";
+    warpActivo=true; 
+    warpTiempo=0; 
+    crearWarp();
+
+    let musica = document.getElementById("musica");
+    musica.volume = 0.5;   // puedes cambiar volumen aquí (0.0 a 1.0)
+    musica.play();
+});
+
+/* ================= CLICK ESTRELLAS ================= */
+function detectarToque(clientX, clientY){
+    const x = (clientX - canvas.width/2 - offsetX)/scale;
+    const y = (clientY - canvas.height/2 - offsetY)/scale;
+
+    estrellasEspeciales.forEach((estrella)=>{
+        const dx = x - estrella.x;
+        const dy = y - estrella.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        if(dist < estrella.size){
+            abrirModal(estrella.img ? estrella.img.src : null, estrella.nota);
+        }
+    });
+}
+
+// Para PC
+canvas.addEventListener("click", e=>{
+    detectarToque(e.clientX, e.clientY);
+});
+
+// Para móvil (Acode)
+canvas.addEventListener("touchend", e=>{
+    if(e.changedTouches.length > 0){
+        let t = e.changedTouches[0];
+        detectarToque(t.clientX, t.clientY);
+    }
+});
+</script>
+</body>
+</html>
